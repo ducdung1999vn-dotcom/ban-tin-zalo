@@ -11,7 +11,9 @@ Tự động đăng ảnh bản tin của Đức Dũng Enterprising vào nhóm Z
 {"ngay": "2026-12-30", "loai": "sang", "anh": [{"file": "anh/2026-12-30/sang.jpg", "chu_thich": "Morning Brief 30/12"}]}
 ```
 
-`ngay` phải là hôm nay (giờ Việt Nam), nếu không sẽ không gửi.
+`ngay` phải là hôm nay hoặc hôm qua (giờ Việt Nam), nếu không sẽ không gửi.
+
+`dang.py` làm cả hai bước trên và chờ kết quả; mỗi loại chỉ gửi một lần mỗi ngày.
 
 Cài đặt:
 

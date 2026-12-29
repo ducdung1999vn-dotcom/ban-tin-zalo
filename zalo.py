@@ -107,9 +107,11 @@ def anh_san_sang(url):
 def gui():
     with open("lenh-gui.json", encoding="utf-8") as f:
         lenh = json.load(f)
-    hom_nay = datetime.now(GIO_VN).strftime("%Y-%m-%d")
-    if lenh.get("ngay") != hom_nay:
-        loi(f"Lệnh gửi của ngày {lenh.get('ngay')}, hôm nay là {hom_nay}: không gửi.")
+    nay = datetime.now(GIO_VN)
+    # Cho phép cả hôm qua, phòng khi bản tin làm xong sau nửa đêm.
+    hop_le = [(nay - timedelta(days=n)).strftime("%Y-%m-%d") for n in (0, 1)]
+    if lenh.get("ngay") not in hop_le:
+        loi(f"Lệnh gửi của ngày {lenh.get('ngay')} đã cũ: không gửi.")
     with open("nhom.json", encoding="utf-8") as f:
         nhom = [n["ma"] for n in json.load(f) if n.get("gui")]
     if not nhom:

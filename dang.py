@@ -1,0 +1,75 @@
+"""Đưa ảnh bản tin lên kho để bot gửi vào Zalo, rồi chờ kết quả.
+
+  python3 dang.py <sang|phien> <YYYY-MM-DD> <ảnh.png> "<chú thích>" [<ảnh 2> "<chú thích 2>" ...]
+
+Chạy trong bản clone của kho. Mỗi loại chỉ gửi một lần mỗi ngày.
+"""
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from PIL import Image
+
+GOC = Path(__file__).resolve().parent
+REPO = "ducdung1999vn-dotcom/ban-tin-zalo"
+
+
+def chay(*lenh):
+    kq = subprocess.run(lenh, cwd=GOC, capture_output=True, text=True)
+    if kq.returncode:
+        sys.exit(f"LỖI khi chạy {' '.join(lenh[:3])}: {(kq.stderr or kq.stdout).strip()}")
+    return kq.stdout.strip()
+
+
+def main():
+    ts = sys.argv[1:]
+    if (len(ts) < 4 or len(ts) % 2 or ts[0] not in ("sang", "phien")
+            or not re.fullmatch(r"\d{4}-\d\d-\d\d", ts[1])):
+        sys.exit(__doc__)
+    loai, ngay = ts[:2]
+    cap = list(zip(ts[2::2], ts[3::2]))
+
+    chay("git", "pull", "--ff-only", "origin", "main")
+    thu_muc = GOC / "anh" / ngay
+    if list(thu_muc.glob(f"{loai}-*.jpg")):
+        sys.exit(f"DỪNG: bản tin '{loai}' ngày {ngay} đã được gửi trước đó, không gửi lại.")
+
+    thu_muc.mkdir(parents=True, exist_ok=True)
+    anh = []
+    for i, (nguon, chu_thich) in enumerate(cap, 1):
+        file = f"anh/{ngay}/{loai}-{i}.jpg"
+        Image.open(nguon).convert("RGB").save(GOC / file, quality=90, optimize=True)
+        anh.append({"file": file, "chu_thich": chu_thich})
+    lenh = {"ngay": ngay, "loai": loai, "anh": anh}
+    (GOC / "lenh-gui.json").write_text(json.dumps(lenh, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    chay("git", "add", "lenh-gui.json", *[a["file"] for a in anh])
+    chay("git", "commit", "-m", f"Bản tin {loai} {ngay}")
+    chay("git", "push", "origin", "HEAD:main")
+    sha = chay("git", "rev-parse", "HEAD")
+    print("Đã đưa ảnh lên kho, đang chờ bot gửi...", flush=True)
+
+    duong = f"repos/{REPO}/actions"
+    for _ in range(40):
+        time.sleep(6)
+        kq = subprocess.run(["gh", "api", f"{duong}/runs?head_sha={sha}"], capture_output=True, text=True)
+        if kq.returncode:
+            continue
+        ds = json.loads(kq.stdout)["workflow_runs"]
+        if ds and ds[0]["status"] == "completed":
+            viec = json.loads(chay("gh", "api", f"{duong}/runs/{ds[0]['id']}/jobs"))["jobs"][0]["id"]
+            for dong in chay("gh", "api", f"{duong}/jobs/{viec}/logs").splitlines():
+                if "Nhóm " in dong or "##[error]" in dong:
+                    print(dong.split(" ", 1)[-1])
+            if ds[0]["conclusion"] == "success":
+                print("THÀNH CÔNG: Zalo đã nhận đủ ảnh.")
+                return
+            sys.exit("LỖI: bot chưa gửi được đủ ảnh, xem các dòng trên.")
+    sys.exit("CHƯA RÕ: chờ quá lâu chưa có kết quả. Không gửi lại để tránh trùng ảnh.")
+
+
+if __name__ == "__main__":
+    main()
