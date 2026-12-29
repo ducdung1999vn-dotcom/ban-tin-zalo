@@ -1,0 +1,32 @@
+name: Gửi bản tin vào Zalo
+
+on:
+  push:
+    branches: [main]
+    paths: [lenh-gui.json]
+  workflow_dispatch:
+    inputs:
+      viec:
+        description: Việc cần làm
+        type: choice
+        options: [ma-nhom, kiem-tra, gui]
+        default: ma-nhom
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gui-zalo
+  cancel-in-progress: false
+
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 zalo.py "$VIEC"
+        env:
+          VIEC: ${{ inputs.viec || 'gui' }}
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+          ZALO_CHAT_IDS: ${{ vars.ZALO_CHAT_IDS }}
