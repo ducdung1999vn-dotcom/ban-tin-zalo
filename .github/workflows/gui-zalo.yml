@@ -29,4 +29,3 @@ jobs:
         env:
           VIEC: ${{ inputs.viec || 'gui' }}
           ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
-          ZALO_CHAT_IDS: ${{ vars.ZALO_CHAT_IDS }}

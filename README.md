@@ -13,7 +13,7 @@ Tự động đăng ảnh bản tin của Đức Dũng Enterprising vào nhóm Z
 
 `ngay` phải là hôm nay (giờ Việt Nam), nếu không sẽ không gửi.
 
-Cài đặt trong Settings → Secrets and variables → Actions:
+Cài đặt:
 
-- Secret `ZALO_BOT_TOKEN`: mã bot. Kho công khai, không bao giờ ghi mã này vào file.
-- Variable `ZALO_CHAT_IDS`: mã nhóm nhận tin, nhiều nhóm thì cách nhau bằng dấu phẩy.
+- Secret (Settings → Secrets and variables → Actions) `ZALO_BOT_TOKEN`: mã bot. Kho công khai, không bao giờ ghi mã này vào file.
+- `nhom.json`: danh sách nhóm nhận tin. `"gui": false` là tạm tắt nhóm đó. Lấy mã nhóm mới bằng việc `ma-nhom` trong tab Actions.

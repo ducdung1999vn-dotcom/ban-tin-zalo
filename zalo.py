@@ -110,9 +110,10 @@ def gui():
     hom_nay = datetime.now(GIO_VN).strftime("%Y-%m-%d")
     if lenh.get("ngay") != hom_nay:
         loi(f"Lệnh gửi của ngày {lenh.get('ngay')}, hôm nay là {hom_nay}: không gửi.")
-    nhom = [x.strip() for x in os.environ.get("ZALO_CHAT_IDS", "").split(",") if x.strip()]
+    with open("nhom.json", encoding="utf-8") as f:
+        nhom = [n["ma"] for n in json.load(f) if n.get("gui")]
     if not nhom:
-        loi("Chưa có mã nhóm (variable ZALO_CHAT_IDS).")
+        loi("Chưa có nhóm nào được bật trong nhom.json.")
     if not lenh.get("anh"):
         loi("Lệnh gửi không có ảnh nào.")
 
