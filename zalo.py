@@ -116,11 +116,11 @@ def gui():
         nhom = [n["ma"] for n in json.load(f) if n.get("gui")]
     if not nhom:
         loi("Chưa có nhóm nào được bật trong nhom.json.")
-    if not lenh.get("anh"):
-        loi("Lệnh gửi không có ảnh nào.")
+    if not lenh.get("anh") and not lenh.get("loi_chao"):
+        loi("Lệnh gửi không có ảnh hay tin nhắn nào.")
 
     goc = f"https://raw.githubusercontent.com/{os.environ['GITHUB_REPOSITORY']}/{os.environ['GITHUB_SHA']}/"
-    anh = [(goc + a["file"], a.get("chu_thich", "")) for a in lenh["anh"]]
+    anh = [(goc + a["file"], a.get("chu_thich", "")) for a in lenh.get("anh", [])]
     # Kiểm tra đủ ảnh trước, để không gửi dở dang.
     for url, _ in anh:
         if not anh_san_sang(url):
