@@ -128,6 +128,14 @@ def gui():
 
     hong = 0
     for thu_tu, ma in enumerate(nhom, 1):
+        if lenh.get("loi_chao"):
+            kq = goi("sendMessage", {"chat_id": ma, "text": lenh["loi_chao"][:2000]})
+            if kq.get("ok"):
+                print(f"Nhóm {thu_tu}, lời chào: đã gửi")
+            else:
+                hong += 1
+                print(f"::error::Nhóm {thu_tu}, lời chào: lỗi {mo_ta_loi(kq)}")
+            time.sleep(2)  # để lời chào hiện trước ảnh
         for so, (url, chu_thich) in enumerate(anh, 1):
             tin = {"chat_id": ma, "photo": url}
             if chu_thich:

@@ -9,12 +9,21 @@ import re
 import subprocess
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 from PIL import Image
 
 GOC = Path(__file__).resolve().parent
 REPO = "ducdung1999vn-dotcom/ban-tin-zalo"
+
+# Lời chào gửi trước ảnh buổi sáng; thứ Hai dùng câu "tuần mới".
+LOI_CHAO = ("Chào buổi sáng ace 🌤️\n"
+            "Chúc cả nhà {} mới vui vẻ, nhiều năng lượng và gặp nhiều may mắn 🍀 🍀 🍀")
+
+
+def loi_chao(ngay):
+    return LOI_CHAO.format("tuần" if date.fromisoformat(ngay).weekday() == 0 else "ngày")
 
 
 def chay(*lenh):
@@ -44,6 +53,8 @@ def main():
         Image.open(nguon).convert("RGB").save(GOC / file, quality=90, optimize=True)
         anh.append({"file": file, "chu_thich": chu_thich})
     lenh = {"ngay": ngay, "loai": loai, "anh": anh}
+    if loai == "sang":
+        lenh["loi_chao"] = loi_chao(ngay)
     (GOC / "lenh-gui.json").write_text(json.dumps(lenh, ensure_ascii=False, indent=1), encoding="utf-8")
 
     chay("git", "add", "lenh-gui.json", *[a["file"] for a in anh])

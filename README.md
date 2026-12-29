@@ -13,6 +13,8 @@ Tự động đăng ảnh bản tin của Đức Dũng Enterprising vào nhóm Z
 
 `ngay` phải là hôm nay hoặc hôm qua (giờ Việt Nam), nếu không sẽ không gửi.
 
+Bản tin sáng (`sang`) có thêm lời chào gửi trước ảnh, sửa câu chữ ở `LOI_CHAO` trong `dang.py`.
+
 `dang.py` làm cả hai bước trên và chờ kết quả; mỗi loại chỉ gửi một lần mỗi ngày.
 
 Cài đặt:
