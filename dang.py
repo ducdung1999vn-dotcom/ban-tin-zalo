@@ -1,6 +1,6 @@
 """Đưa ảnh bản tin lên kho để bot gửi vào Zalo, rồi chờ kết quả.
 
-  python3 dang.py <sang|phien> <YYYY-MM-DD> <ảnh.png> "<chú thích>" [<ảnh 2> "<chú thích 2>" ...]
+  python3 dang.py <sang|hang|phien> <YYYY-MM-DD> <ảnh.png> "<chú thích>" [<ảnh 2> "<chú thích 2>" ...]
 
 Chạy trong bản clone của kho. Mỗi loại chỉ gửi một lần mỗi ngày.
 """
@@ -35,7 +35,7 @@ def chay(*lenh):
 
 def main():
     ts = sys.argv[1:]
-    if (len(ts) < 4 or len(ts) % 2 or ts[0] not in ("sang", "phien")
+    if (len(ts) < 4 or len(ts) % 2 or ts[0] not in ("sang", "hang", "phien")
             or not re.fullmatch(r"\d{4}-\d\d-\d\d", ts[1])):
         sys.exit(__doc__)
     loai, ngay = ts[:2]

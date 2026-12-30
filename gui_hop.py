@@ -1,6 +1,6 @@
 """Dùng cho lịch "Gửi Zalo": kiểm tra lệnh và ảnh lấy từ Hộp ảnh rồi gọi dang.py.
 
-  python3 gui_hop.py <sang|phien> <lenh.json> <ảnh 1> [<ảnh 2> ...]
+  python3 gui_hop.py <sang|hang|phien> <lenh.json> <ảnh 1> [<ảnh 2> ...]
 
 lenh.json: {"ngay": "YYYY-MM-DD", "anh": [{"file", "chu_thich", "sha256"}, ...]}
 Mã thoát 3 = lệnh chưa phải của hôm nay (bản tin chưa xong hoặc ngày nghỉ).
@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("sang", "phien"):
+    if len(sys.argv) < 3 or sys.argv[1] not in ("sang", "hang", "phien"):
         sys.exit(__doc__)
     loai, lenh = sys.argv[1], json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
     hom_nay = datetime.now(timezone(timedelta(hours=7))).strftime("%Y-%m-%d")
