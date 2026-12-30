@@ -1,10 +1,10 @@
 {
  "ngay": "2026-12-30",
- "loai": "hang",
+ "loai": "phien",
  "anh": [
   {
-   "file": "anh/2026-12-30/hang-1.jpg",
-   "chu_thich": "Giá hàng hoá 30/12/2026"
+   "file": "anh/2026-12-30/phien-1.jpg",
+   "chu_thich": "Tổng kết phiên 30/12/2026"
   }
  ]
 }
