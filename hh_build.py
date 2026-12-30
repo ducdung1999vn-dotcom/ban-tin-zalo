@@ -106,7 +106,7 @@ td b{{display:block;font-size:20px;line-height:1.25;color:#1c2541;white-space:no
 .ft b{{font-size:22px;color:#f5733a}}.ft span{{font-size:17px;color:#cbd2e4}}
 .src{{font-size:15px;color:#6b7280;margin:12px 28px 0;padding-bottom:22px;line-height:1.5}}
 </style></head><body>
-<div class="top"><div class="brand">ĐỨC DŨNG <span>ENTERPRISING</span><small>Hàng hoá · Vận tải · Tỷ giá · Lãi suất</small></div>
+<div class="top"><div class="brand">ĐỨC DŨNG <span>ENTERPRISING</span><small>Hàng hoá · Tỷ giá · Lãi suất</small></div>
 <div class="date"><em>GIÁ HÀNG HOÁ</em><b>{thu}, {NGAY:%d/%m/%Y}</b></div></div>
 <div class="wrap">{canh}
 <div class="card"><table><tr><th>Mặt hàng</th><th>Giá</th><th>1 ngày</th><th>1 tuần</th><th>Từ đầu năm</th><th>1 tháng qua</th></tr>{rows}</table></div></div>
