@@ -1,0 +1,13 @@
+name: Thử nguồn giá
+on:
+  push:
+    paths: [thu_nguon.py]
+permissions:
+  contents: read
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 thu_nguon.py
