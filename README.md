@@ -21,3 +21,6 @@ Cài đặt:
 
 - Secret (Settings → Secrets and variables → Actions) `ZALO_BOT_TOKEN`: mã bot. Kho công khai, không bao giờ ghi mã này vào file.
 - `nhom.json`: danh sách nhóm nhận tin. `"gui": false` là tạm tắt nhóm đó. Lấy mã nhóm mới bằng việc `ma-nhom` trong tab Actions.
+
+Giá hàng hoá: `.github/workflows/gia-hang-hoa.yml` tự chạy 8:07 sáng thứ Hai đến thứ Sáu, không cần máy tính.
+`gia_hang_hoa.py` lấy giá, `hh_build.py` dựng ảnh và câu lưu ý, `zalo.py` gửi. Chạy tay trong tab Actions: `thu` chỉ làm ảnh vào `anh/thu/`, `gui` thì gửi vào nhóm.

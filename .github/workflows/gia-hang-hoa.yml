@@ -1,0 +1,68 @@
+name: Giá hàng hoá
+
+# 8:07 sáng giờ Việt Nam, thứ Hai đến thứ Sáu.
+on:
+  schedule:
+    - cron: "7 1 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      viec:
+        description: "thu = chỉ làm ảnh; gui = làm ảnh và gửi vào nhóm Zalo"
+        type: choice
+        options: [thu, gui]
+        default: thu
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gui-zalo
+  cancel-in-progress: false
+
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VIEC: ${{ inputs.viec || 'gui' }}
+      TZ: Asia/Ho_Chi_Minh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: xem
+        name: Kiểm tra ngày
+        run: |
+          NGAY=$(date +%F)
+          echo "ngay=$NGAY" >> "$GITHUB_OUTPUT"
+          case "$(date +%m-%d)" in 01-01|04-30|05-01|09-02) NGHI=1;; *) NGHI=0;; esac
+          if [ "$VIEC" = gui ] && { [ "$NGHI" = 1 ] || [ -e "anh/$NGAY/hang-1.jpg" ]; }; then
+            echo "Ngày lễ hoặc hôm nay đã gửi: dừng."; echo "lam=0" >> "$GITHUB_OUTPUT"
+          else echo "lam=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Làm ảnh
+        if: steps.xem.outputs.lam == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-inter fonts-noto-core fonts-noto-color-emoji > /dev/null
+          pip install -q playwright
+          python3 gia_hang_hoa.py /tmp/raw.json
+          python3 hh_build.py /tmp/raw.json "${{ steps.xem.outputs.ngay }}" "$(date +%H:%M)" /tmp/hh.html /tmp/tin.txt
+          cat /tmp/tin.txt
+          python3 chup.py /tmp/hh.html /tmp/hang.jpg
+      - name: Đưa ảnh lên kho
+        if: steps.xem.outputs.lam == '1'
+        env:
+          NGAY: ${{ steps.xem.outputs.ngay }}
+        run: |
+          if [ "$VIEC" = gui ]; then
+            FILE="anh/$NGAY/hang-1.jpg"
+            FILE="$FILE" python3 -c "import json,os; json.dump({'ngay':os.environ['NGAY'],'loai':'hang','anh':[{'file':os.environ['FILE'],'chu_thich':open('/tmp/tin.txt',encoding='utf-8').read()}]}, open('lenh-gui.json','w',encoding='utf-8'), ensure_ascii=False, indent=1)"
+          else FILE=anh/thu/hang-1.jpg; fi
+          mkdir -p "$(dirname "$FILE")" && cp /tmp/hang.jpg "$FILE"
+          git config user.name "ban-tin-bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Giá hàng hoá $NGAY ($VIEC)"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+      - name: Gửi vào Zalo
+        if: steps.xem.outputs.lam == '1' && env.VIEC == 'gui'
+        env:
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+        run: GITHUB_SHA=$(git rev-parse HEAD) python3 zalo.py gui
