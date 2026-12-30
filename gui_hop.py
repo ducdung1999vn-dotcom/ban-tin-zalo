@@ -2,11 +2,12 @@
 
   python3 gui_hop.py <sang|hang|phien> <lenh.json> <ảnh 1> [<ảnh 2> ...]
 
-lenh.json: {"ngay": "YYYY-MM-DD", "anh": [{"file", "chu_thich", "sha256"}, ...]}
+lenh.json: {"ngay": "YYYY-MM-DD", "anh": [{"file", "chu_thich", "sha256"}, ...], "tin": "tin chữ gửi trước ảnh (tùy chọn)"}
 Mã thoát 3 = lệnh chưa phải của hôm nay (bản tin chưa xong hoặc ngày nghỉ).
 """
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -30,7 +31,9 @@ def main():
         if a["sha256"] not in theo_sha:
             sys.exit(f"LỖI: thiếu ảnh {a['file']} hoặc ảnh tải về không khớp bản gốc.")
         ts += [theo_sha[a["sha256"]], a["chu_thich"]]
-    sys.exit(subprocess.run([sys.executable, str(Path(__file__).with_name("dang.py")), loai, lenh["ngay"], *ts]).returncode)
+    moi_truong = {**os.environ, "TIN_KEM": lenh.get("tin", "")}
+    sys.exit(subprocess.run([sys.executable, str(Path(__file__).with_name("dang.py")), loai, lenh["ngay"], *ts],
+                            env=moi_truong).returncode)
 
 
 if __name__ == "__main__":

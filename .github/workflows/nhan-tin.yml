@@ -1,0 +1,37 @@
+name: Tin chúc và thông báo dịp lễ
+
+# 8:03 và 16:47 giờ Việt Nam, mỗi ngày. Nội dung và ngày gửi nằm trong lich-nhan.json.
+on:
+  schedule:
+    - cron: "3 1 * * *"
+    - cron: "47 9 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gui-zalo
+  cancel-in-progress: false
+
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: xem
+        env:
+          BUOI: ${{ github.event.schedule == '3 1 * * *' && 'sang' || 'chieu' }}
+        run: |
+          KQ=$(python3 nhan_tin.py "$BUOI"); echo "$KQ"
+          [ "$KQ" = "CÓ TIN" ] || exit 0
+          git config user.name "ban-tin-bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Tin dịp lễ $(TZ=Asia/Ho_Chi_Minh date +%F) $BUOI"
+          git pull -q --rebase origin main && git push -q origin HEAD:main
+          echo "co=1" >> "$GITHUB_OUTPUT"
+      - if: steps.xem.outputs.co == '1'
+        env:
+          ZALO_BOT_TOKEN: ${{ secrets.ZALO_BOT_TOKEN }}
+        run: GITHUB_SHA=$(git rev-parse HEAD) python3 zalo.py gui

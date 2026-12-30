@@ -35,7 +35,7 @@ jobs:
         run: |
           NGAY=$(date +%F)
           echo "ngay=$NGAY" >> "$GITHUB_OUTPUT"
-          case "$(date +%m-%d)" in 01-01|04-30|05-01|09-02) NGHI=1;; *) NGHI=0;; esac
+          if grep -q "\"$NGAY\"" ngay-nghi.json; then NGHI=1; else NGHI=0; fi
           if [ "$VIEC" = gui ] && { [ "$NGHI" = 1 ] || [ -e "anh/$NGAY/hang-1.jpg" ]; }; then
             echo "Ngày lễ hoặc hôm nay đã gửi: dừng."; echo "lam=0" >> "$GITHUB_OUTPUT"
           else echo "lam=1" >> "$GITHUB_OUTPUT"; fi

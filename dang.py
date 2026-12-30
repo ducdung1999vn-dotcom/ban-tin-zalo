@@ -5,6 +5,7 @@
 Chạy trong bản clone của kho. Mỗi loại chỉ gửi một lần mỗi ngày.
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -55,6 +56,9 @@ def main():
     lenh = {"ngay": ngay, "loai": loai, "anh": anh}
     if loai == "sang":
         lenh["loi_chao"] = loi_chao(ngay)
+    tin_kem = os.environ.get("TIN_KEM", "").strip()
+    if tin_kem:
+        lenh["loi_chao"] = "\n\n".join(x for x in (lenh.get("loi_chao"), tin_kem) if x)
     (GOC / "lenh-gui.json").write_text(json.dumps(lenh, ensure_ascii=False, indent=1), encoding="utf-8")
 
     chay("git", "add", "lenh-gui.json", *[a["file"] for a in anh])

@@ -24,3 +24,5 @@ Cài đặt:
 
 Giá hàng hoá: `.github/workflows/gia-hang-hoa.yml` tự chạy 8:07 sáng thứ Hai đến thứ Sáu, không cần máy tính.
 `gia_hang_hoa.py` lấy giá, `hh_build.py` dựng ảnh và câu lưu ý, `zalo.py` gửi. Chạy tay trong tab Actions: `thu` chỉ làm ảnh vào `anh/thu/`, `gui` thì gửi vào nhóm.
+
+Tin dịp lễ: sửa nội dung và ngày trong `lich-nhan.json` (`buoi`: `sang` 8:03, `chieu` 16:47); `nhan-tin.yml` tự gửi. `ngay-nghi.json`: ngày nghỉ, không gửi giá hàng hoá.
