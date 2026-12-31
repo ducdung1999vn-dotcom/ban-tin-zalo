@@ -22,7 +22,7 @@ NHOM = [
         ('lumber', 'Gỗ xẻ', 'USD/1.000 board feet', 1, 'hang')]),
     ('VẬN TẢI', [('baltic', 'Cước tàu hàng rời (Baltic Dry)', 'điểm', 0, 'hang'), ('container', 'Cước tàu container (CCFI)', 'điểm', 0, 'hang')]),
     ('TỶ GIÁ VÀ LÃI SUẤT', [('usdvnd', 'USD/VND', 'đồng', 0, 'fx'), ('chogia', 'USD chợ đen (giá bán)', 'đồng', 0, 'fx'), ('dxy', 'Chỉ số USD (DXY)', 'điểm', 2, 'fx'),
-        ('interbank', 'Lãi suất liên ngân hàng 3 tháng', '%/năm', 2, 'ls'), ('vn10y', 'Trái phiếu Chính phủ VN 10 năm', '%/năm', 2, 'ls'),
+        ('lnh_on', 'Lãi suất liên ngân hàng qua đêm', '%/năm', 2, 'ls'), ('interbank', 'Lãi suất liên ngân hàng 3 tháng', '%/năm', 2, 'ls'), ('vn10y', 'Trái phiếu Chính phủ VN 10 năm', '%/năm', 2, 'ls'),
         ('us10y', 'Trái phiếu Mỹ 10 năm', '%/năm', 2, 'ls')]),
 ]
 NGUONG = {'hang': (3.0, 7.0), 'fx': (0.5, 1.0), 'ls': (0.15, 0.30)}
@@ -30,6 +30,8 @@ NGUONG = {'hang': (3.0, 7.0), 'fx': (0.5, 1.0), 'ls': (0.15, 0.30)}
 THIEU = [m[1] for _, ds in NHOM for m in ds if (R.get(m[0]) or {}).get('v') is None]
 NHOM = [(n, [m for m in ds if (R.get(m[0]) or {}).get('v') is not None]) for n, ds in NHOM]
 NHOM = [(n, ds) for n, ds in NHOM if ds]
+# Lãi suất qua đêm dao động rất mạnh hằng ngày nên có ngưỡng riêng (điểm phần trăm).
+NGUONG_RIENG = {'lnh_on': (2.0, 3.0)}
 LOAI = {m[0]: m[4] for _, ds in NHOM for m in ds}
 TAT = [m[:4] for _, ds in NHOM for m in ds]
 GRN, RED = '#16a34a', '#dc2626'
@@ -54,7 +56,7 @@ def spark(s):
 manh = []
 for k, ten, dv, d in TAT:
     a, b = pct(k, '1D'), pct(k, '1W')
-    ly = [(x, t) for x, t, n in ((a, 'trong 1 ngày', NGUONG[LOAI[k]][0]), (b, 'trong 1 tuần', NGUONG[LOAI[k]][1])) if x is not None and abs(x) >= n and not R[k].get('khong_bao')]
+    ly = [(x, t) for x, t, n in ((a, 'trong 1 ngày', NGUONG_RIENG.get(k, NGUONG[LOAI[k]])[0]), (b, 'trong 1 tuần', NGUONG_RIENG.get(k, NGUONG[LOAI[k]])[1])) if x is not None and abs(x) >= n and not R[k].get('khong_bao')]
     if ly: manh.append((k, ten, dv, d, ly))
 nong = {m[0] for m in manh}
 
@@ -79,7 +81,7 @@ else:
     canh = '<div class="card ok"><b>Không có mặt hàng nào biến động mạnh.</b> Ngưỡng hàng hoá: ±3% trong 1 ngày hoặc ±7% trong 1 tuần.</div>'
 
 thu = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'][NGAY.weekday()]
-nguon = ', '.join(n for n, k in (('Yahoo Finance', 'wti'), ('Sina Finance (sàn Thượng Hải)', 'steel'), ('SteelOnline (thép Hòa Phát)', 'steelvn'), ('Financial Times (dầu FO)', 'fo')) if k in LOAI)
+nguon = ', '.join(n for n, k in (('Yahoo Finance', 'wti'), ('Sina Finance (sàn Thượng Hải)', 'steel'), ('SteelOnline (thép Hòa Phát)', 'steelvn'), ('Financial Times (dầu FO)', 'fo'), ('NHNN qua Dữ Liệu Kinh Tế - dulieukinhte.com và báo chí (lãi suất liên ngân hàng)', 'lnh_on')) if k in LOAI)
 html = f'''<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><style>
 *{{box-sizing:border-box;margin:0;padding:0}}
 body{{width:1080px;font-family:Inter,"Noto Sans",Arial,sans-serif;background:#f3f5fa;color:#1f2a44}}

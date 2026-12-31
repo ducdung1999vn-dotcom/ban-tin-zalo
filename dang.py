@@ -23,6 +23,21 @@ LOI_CHAO = ("Chào buổi sáng ace 🌤️\n"
             "Chúc cả nhà {} mới vui vẻ, nhiều năng lượng và gặp nhiều may mắn 🍀 🍀 🍀")
 
 
+def ghi_lai_suat():
+    """Lãi suất liên ngân hàng do lịch Morning Note đọc được: lưu vào kho cho ảnh giá hàng hoá. Số lạ thì bỏ qua."""
+    try:
+        moi, f = json.loads(os.environ.get("LAI_SUAT") or "{}"), GOC / "lai-suat.json"
+        kho = json.loads(f.read_text()) if f.exists() else {}
+        for khoa in ("qua_dem", "3_thang"):
+            for d, v in (moi.get(khoa) or {}).items():
+                if re.fullmatch(r"20\d\d-\d\d-\d\d", d) and isinstance(v, (int, float)) and 0 < v < 30:
+                    kho.setdefault(khoa, {})[d] = v
+        if moi:
+            f.write_text(json.dumps(kho, indent=0))
+    except (ValueError, AttributeError, TypeError) as e:
+        print(f"Bỏ qua lãi suất: {e}")
+
+
 def loi_chao(ngay):
     return LOI_CHAO.format("tuần" if date.fromisoformat(ngay).weekday() == 0 else "ngày")
 
@@ -61,7 +76,8 @@ def main():
         lenh["loi_chao"] = "\n\n".join(x for x in (lenh.get("loi_chao"), tin_kem) if x)
     (GOC / "lenh-gui.json").write_text(json.dumps(lenh, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    chay("git", "add", "lenh-gui.json", *[a["file"] for a in anh])
+    ghi_lai_suat()
+    chay("git", "add", "lenh-gui.json", *(["lai-suat.json"] if (GOC / "lai-suat.json").exists() else []), *[a["file"] for a in anh])
     chay("git", "commit", "-m", f"Bản tin {loai} {ngay}")
     chay("git", "push", "origin", "HEAD:main")
     sha = chay("git", "rev-parse", "HEAD")

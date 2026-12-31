@@ -5,6 +5,7 @@
 Nguồn nào lỗi hoặc quá cũ thì bỏ mục đó. Biến động 1 ngày/1 tuần luôn tính trong CÙNG một hợp đồng tháng,
 vì chuỗi "liên tục" nhảy giá mỗi khi đổi hợp đồng và sẽ gây báo động sai.
 """
+import html
 import json
 import re
 import sys
@@ -111,6 +112,53 @@ def thep_hoa_phat():
     return sorted((date.fromisoformat(d), x) for d, x in ls.items()), None
 
 
+LAI = GOC / "lai-suat.json"
+_dlkt = {}
+
+
+def du_lieu_kinh_te():
+    """Bảng lãi suất liên ngân hàng (NHNN) trên dulieukinhte.com, đọc 1 lần mỗi ngày. Giấy phép CC BY 4.0, phải ghi nguồn."""
+    if _dlkt:
+        return _dlkt
+    t = tai("https://dulieukinhte.com/du-lieu/lai-suat-dieu-hanh-lien-ngan-hang-391")
+    chu = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
+    ngay, trong = [], False
+    for dong in re.findall(r"<tr\b.*?</tr>", t, re.S):
+        o = [chu(x) for x in re.findall(r"<t[hd]\b[^>]*>(.*?)</t[hd]>", dong, re.S)]
+        n = [(i, x) for i, x in enumerate(o) if re.fullmatch(r"\d{2}-\d{2}-\d{4}", x)]
+        if len(n) > 3 and not ngay:
+            ngay = [(i, datetime.strptime(x, "%d-%m-%Y").date()) for i, x in n]
+            continue
+        dau = " ".join(o[:2]).lower()
+        if "thị trường liên ngân hàng" in dau:
+            trong = True
+        for ten, khoa in (("qua đêm", "qua_dem"), ("3 tháng", "3_thang")):
+            if trong and khoa not in _dlkt and any(x.lower() == ten for x in o[:2]):
+                _dlkt[khoa] = {d: float(o[i].replace(",", ".")) for i, d in ngay if i < len(o) and re.fullmatch(r"\d+([.,]\d+)?", o[i])}
+    if not _dlkt:
+        raise ValueError(f"không đọc được bảng ({len(t)} ký tự, {len(ngay)} ngày)")
+    return _dlkt
+
+
+def lai_suat(khoa):
+    """Gộp trang Dữ Liệu Kinh Tế với số mới hơn do lịch Morning Note gửi về (lai-suat.json)."""
+    ds = {}
+    try:
+        ds = dict(du_lieu_kinh_te().get(khoa, {}))
+    except Exception as e:
+        print(f"::warning::Dữ Liệu Kinh Tế: {type(e).__name__}: {str(e)[:150]}")
+    if LAI.exists():
+        for d, v in json.loads(LAI.read_text()).get(khoa, {}).items():
+            ds.setdefault(date.fromisoformat(d), v)
+    print(khoa, [(str(d), v) for d, v in sorted(ds.items())[-6:]])
+    ds = sorted(ds.items())
+    # Lưu lại để tính 1 tuần và từ đầu năm về sau.
+    kho = json.loads(LAI.read_text()) if LAI.exists() else {}
+    kho[khoa] = {str(d): v for d, v in ds[-420:]}
+    LAI.write_text(json.dumps(kho, indent=0))
+    return ds, ds
+
+
 def mot(ma):
     ds = yahoo(ma)
     return ds, ds
@@ -137,6 +185,8 @@ MUC = {
     "lumber": lambda: mot("LBR=F"),
     "usdvnd": lambda: mot("VND=X"),
     "dxy": lambda: mot("DX-Y.NYB"),
+    "lnh_on": lambda: lai_suat("qua_dem"),
+    "interbank": lambda: lai_suat("3_thang"),
     "us10y": lambda: mot("%5ETNX"),
 }
 KHONG_BAO = {"urea", "lumber"}
@@ -145,6 +195,14 @@ KHONG_BAO = {"urea", "lumber"}
 def tai_ngay(ds, moc, xa=10):
     truoc = [x for x in ds if x[0] <= moc]
     return truoc[-1] if truoc and (moc - truoc[-1][0]).days <= xa else None
+
+
+def phien_truoc(ds, khoa):
+    """Lãi suất hay bị khuyết ngày: chỉ tính 1D khi có đúng ngày làm việc liền trước."""
+    d = ds[-1][0]
+    if khoa in ("lnh_on", "interbank") and (d - ds[-2][0]).days > (3 if d.weekday() == 0 else 1):
+        return None
+    return ds[-2]
 
 
 def main():
@@ -156,7 +214,7 @@ def main():
             if (HOM_NAY - d).days > 12:
                 raise ValueError(f"số mới nhất đã cũ ({d})")
             ghi = lambda x: x and [x[1], str(x[0])]
-            raw[khoa] = {"v": v, "d": str(d), "1D": ghi(ds[-2]), "1W": ghi(tai_ngay(ds, d - timedelta(days=7))),
+            raw[khoa] = {"v": v, "d": str(d), "1D": ghi(phien_truoc(ds, khoa)), "1W": ghi(tai_ngay(ds, d - timedelta(days=7))),
                          "YTD": ghi(tai_ngay(dai, date(d.year - 1, 12, 31))) if dai else None,
                          "s": [x[1] for x in ds[-23:]], "khong_bao": khoa in KHONG_BAO}
         except Exception as e:  # một nguồn hỏng không được làm hỏng cả bản tin
