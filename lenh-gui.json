@@ -1,15 +1,6 @@
 {
  "ngay": "2026-12-31",
- "loai": "phien",
- "anh": [
-  {
-   "file": "anh/2026-12-31/phien-1.jpg",
-   "chu_thich": "Tổng kết phiên 31/12/2026"
-  },
-  {
-   "file": "anh/2026-12-31/phien-2.jpg",
-   "chu_thich": "Tổng kết tuần 28/12 – 31/12/2026"
-  }
- ],
- "loi_chao": "📌 Điểm nhấn phiên 31/12/2026\n\n• VN-Index tăng 5,49 điểm (+0,35%) lên 1.579,95 điểm, cao nhất trong phiên 1.585,00. VN30 +0,33% lên 1.675,51; VN100 +0,36% lên 1.590,05; UPCoM-Index −0,06% còn 119,29.\n\n• Khối lượng khớp lệnh HoSE đạt 506,52 triệu cổ phiếu, tăng 27,0% so với phiên trước (398,77 triệu).\n\n• Nhóm cổ phiếu lớn dẫn dắt: VCB +2,03%, HDB +1,46%, TCB +0,82%, VIC +0,73%, VJC +6,76%; GEX tăng trần +6,90%.\n\n• Điểm trừ: FPT −1,23%, GAS −2,09%, VIX −2,86%, VRE −1,83%; NVL giảm sàn −6,98%.\n\n• Khối ngoại (rổ VN100, gồm thỏa thuận) mua ròng 300,4 tỷ; bán mạnh HDB −86,3 tỷ, VJC −32,6 tỷ; mua ròng nổi bật VCB +81,2 tỷ, ACB +73,0 tỷ, SSI +66,3 tỷ.\n\n• Thỏa thuận nổi bật trong nhóm cổ phiếu lớn: tổng 2.294,4 tỷ, lớn nhất MSB 810,9 tỷ, tiếp theo VJC 351,0 tỷ và GEX 158,7 tỷ."
+ "loai": "tin",
+ "loi_chao": "📢 Thông báo lịch nghỉ giao dịch\nThị trường chứng khoán nghỉ Tết Dương lịch thứ Sáu 01/01/2027, giao dịch trở lại từ thứ Hai 04/01/2027.\nAce lưu ý sắp xếp giao dịch và dòng tiền trước kỳ nghỉ nhé!",
+ "anh": []
 }
